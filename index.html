@@ -693,6 +693,8 @@ const DESC = 'font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-
 
 /* ---------- 전체 도구 레이어 (수업도구 'tool' / 클래스보드 'cb' 두 가지 모양) ---------- */
 const freshPanel = () => ({ open: false, view: 'order', query: '', bar: BAR.slice() });
+// 전체 도구 레이어의 도구 검색 입력칸 표시 여부. 지금은 숨김(false)입니다. 다시 쓰려면 true로 바꿉니다.
+const SHOW_TOOL_SEARCH = false;
 
 function matcher(q) {
   return (key) => {
@@ -776,8 +778,8 @@ function panelHTML(st, variant, box) {
   return `<section aria-label="전체 도구" data-panel style="position:absolute;left:${box[0]}px;top:${box[1]}px;width:1325px;height:${box[2]}px;box-sizing:border-box;background:#FFF;border:1px solid #DDD;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,0.16);padding:14px 20px;display:flex;flex-direction:column;gap:10px">
   <div style="display:flex;align-items:center;gap:16px;height:44px;flex:none">
     <h1 style="margin:0;font-size:22px;font-weight:900">전체 도구</h1>
-    <input aria-label="도구 검색" data-search placeholder="어떤 활동을 하시나요?  예) 발표, 조용히, 자리" style="flex:1;height:44px;border:2px solid #111;border-radius:22px;padding:0 20px;font-size:16px;box-sizing:border-box">
-    <span data-guide style="font-size:13px;color:#555;white-space:nowrap">${b.guide}</span>
+    ${SHOW_TOOL_SEARCH ? `<input aria-label="도구 검색" data-search placeholder="어떤 활동을 하시나요?  예) 발표, 조용히, 자리" style="flex:1;height:44px;border:2px solid #111;border-radius:22px;padding:0 20px;font-size:16px;box-sizing:border-box">
+    <span data-guide style="font-size:13px;color:#555;white-space:nowrap">${b.guide}</span>` : '<span style="flex:1"></span>'}
     <button type="button" data-toggle aria-label="닫기" style="width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:#111">×</button>
   </div>
   <div data-body style="flex:1;min-height:0;display:flex;flex-direction:column">${b.html}</div>
@@ -814,7 +816,11 @@ function refreshBody(root, st, variant) {
 }
 function focusSearch(root, st, doFocus = true) {
   const inp = root.querySelector('[data-search]');
-  if (!inp) return;
+  if (!inp) {   // 검색칸을 숨겼을 때는 보기 전환 버튼으로 포커스를 옮깁니다.
+    const vb = root.querySelector('[data-panel] [data-view]');
+    if (doFocus && vb) vb.focus();
+    return;
+  }
   inp.value = st.query;
   if (doFocus) inp.focus();
 }
