@@ -34,8 +34,7 @@ body{background:#F1F1F2;font-family:'Noto Sans KR',sans-serif;color:#111}
 .round-tools{position:absolute;width:52px;height:52px;box-sizing:border-box;padding:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;border:2px solid #FF4600;background:#FFFFFF;color:#FF4600}
 .round-tools[aria-expanded="true"]{background:#FF4600;color:#FFFFFF}
 .new{margin-left:5px;padding:1px 5px;border-radius:8px;background:#D13C00;color:#FFF;font-size:10px;font-weight:700}
-.vtab{height:32px;padding:0 12px;border:0;cursor:pointer;font-size:13px;font-weight:700;background:#FFF;color:#111}
-.vtab[aria-selected="true"]{background:#111;color:#FFF}
+.view-btn{margin-left:auto;flex:none;height:32px;padding:0 14px;border:1px solid #111;border-radius:16px;background:#FFF;color:#111;font-size:13px;font-weight:700;cursor:pointer}
 .plus{position:absolute;width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #FF4600;background:#FFF;color:#D13C00;font-weight:900;line-height:1;cursor:pointer}
 .atab{flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-sizing:border-box;border:0;background:#FFF;color:#111;cursor:pointer}
 .atab[aria-current="page"]{background:#111;color:#FFF;cursor:default}
@@ -132,6 +131,7 @@ main.t-main{flex:1;min-height:0;position:relative;overflow:hidden}
   </div>
 </div>
 
+<!-- ASSETS:START (tools/embed-images.sh 로 다시 만듭니다. 직접 고치지 마십시오.) -->
 <script>
 /* 이미지 내장: index.html 하나만 올려도 이미지가 보이도록 모든 이미지를 이 안에 넣었습니다. */
 (() => {
@@ -184,6 +184,7 @@ window.A = (name) => {
 };
 })();
 </script>
+<!-- ASSETS:END -->
 <script>
 (() => {
 'use strict';
@@ -196,6 +197,9 @@ const EASE = 'cubic-bezier(0.215, 0.61, 0.355, 1)';  // ease-out (cubic)
 const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const SIZE = { tool: [1479, 833], class: [1539, 866], teacher: [1539, 866] };
+
+// 교사 화면 진입 확인 창(레이어) 표시 여부. 지금은 숨김(false)입니다. 다시 쓰려면 true로 바꿉니다.
+const SHOW_ENTER_CONFIRM = false;
 
 const LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
 const GEAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
@@ -469,7 +473,7 @@ stage.addEventListener('click', (e) => {
   if (go) {
     const to = go.dataset.go;
     if (to === screen) return;
-    if (to === 'teacher') openConfirm();   // 수업도구/클래스보드 -> 교사 화면은 확인을 거칩니다.
+    if (to === 'teacher' && SHOW_ENTER_CONFIRM) openConfirm();   // 확인 창을 켜 두면 교사 화면 진입 전에 확인을 거칩니다.
     else goScreen(to);
     return;
   }
@@ -688,7 +692,7 @@ const TXT = 'flex:1;min-width:0;display:flex;flex-direction:column;line-height:1
 const DESC = 'font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
 
 /* ---------- 전체 도구 레이어 (수업도구 'tool' / 클래스보드 'cb' 두 가지 모양) ---------- */
-const freshPanel = () => ({ open: false, view: 'cat', query: '', bar: BAR.slice() });
+const freshPanel = () => ({ open: false, view: 'order', query: '', bar: BAR.slice() });
 
 function matcher(q) {
   return (key) => {
@@ -699,6 +703,10 @@ function matcher(q) {
   };
 }
 const nameHTML = (t) => `<span style="font-size:14px;font-weight:700;white-space:nowrap">${t[1]}${t[6] ? '<span class="new">NEW</span>' : ''}</span>`;
+// 보기 전환 버튼: 기본은 내 도구바 순서, 제목 오른쪽 버튼으로 카테고리별 보기와 오갑니다.
+const viewBtn = (to, label) => `<button type="button" class="view-btn" data-view="${to}">${label}</button>`;
+const headRow = (title, desc, btn) => `<div style="display:flex;align-items:center;gap:10px;min-height:32px"><h2 style="margin:0;font-size:15px;font-weight:700">${title}</h2><span style="font-size:12px;color:#666">${desc}</span>${btn}</div>`;
+const CAT_HEAD = headRow('카테고리별 보기', '도구를 쓰임새에 따라 묶어서 보여 줍니다.', viewBtn('order', '내 도구 순서로 보기'));
 
 // 검색어가 바뀌면 이 본문만 다시 그립니다. (입력칸은 그대로 두어 한글 입력이 끊기지 않게 합니다.)
 function panelBody(st, variant) {
@@ -717,14 +725,14 @@ function panelBody(st, variant) {
     };
     const iconWrap = (key, size, plusLeft, withPlus) => `<div style="position:relative;width:${size}px;height:${size}px;flex:none"><img src="${img(P1, key)}" alt="" width="${size}" height="${size}" style="display:block;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4">${withPlus ? plus(key, plusLeft, -8, 16) : ''}</div>`;
     if (st.view === 'cat') {
-      html = `<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
+      html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">${CAT_HEAD}<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
         CATS.map((cn, ci) => `<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 2px;padding:4px 2px 6px;font-size:15px;font-weight:700;border-bottom:2px solid #111">${cn}</h2>` +
           TOOLS.filter((t) => t[3] === ci).map((t) => card(t[0], 52, iconWrap(t[0], 38, 22, !st.bar.includes(t[0])) + `<div style="${TXT}">${nameHTML(t)}<span style="${DESC}">${t[2]}</span></div>`)).join('') +
-          `</div>`).join('') + `</div>`;
+          `</div>`).join('') + `</div></div>`;
     } else {
       const rest = TOOLS.filter((t) => !st.bar.includes(t[0]));
       html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:700">내 도구바 순서</h2><span style="font-size:12px;color:#666">도구바와 같은 순서입니다. 드래그해서 순서를 바꿀 수 있습니다.</span></div>
+        ${headRow('내 도구바 순서', '도구바와 같은 순서입니다. 드래그해서 순서를 바꿀 수 있습니다.', viewBtn('cat', '카테고리별로 보기'))}
         <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
         st.bar.map((k, i) => { const t = BYKEY[k]; return card(k, 56, `<span style="width:20px;flex:none;text-align:right;font-size:12px;color:#666">${i + 1}</span><img src="${img(P1, k)}" alt="" width="40" height="40" style="display:block;flex:none;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4"><div style="${TXT}">${nameHTML(t)}<span style="${DESC}">${t[2]}</span></div>`); }).join('') +
         `</div>` +
@@ -745,13 +753,13 @@ function panelBody(st, variant) {
         ${st.bar.includes(key) ? '' : plus(key, badgeLeft, 0, 15)}</div>`;
     };
     if (st.view === 'cat') {
-      html = `<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
+      html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">${CAT_HEAD}<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
         CATS.map((cn, ci) => `<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 2px;padding:4px 2px 6px;font-size:15px;font-weight:700;border-bottom:2px solid #111">${cn}</h2>` +
-          TOOLS.filter((t) => t[3] === ci).map((t) => card(t[0], '')).join('') + `</div>`).join('') + `</div>`;
+          TOOLS.filter((t) => t[3] === ci).map((t) => card(t[0], '')).join('') + `</div>`).join('') + `</div></div>`;
     } else {
       const rest = TOOLS.filter((t) => !st.bar.includes(t[0]));
       html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:700">내 도구바 순서</h2><span style="font-size:12px;color:#666">도구바와 같은 순서입니다.</span></div>
+        ${headRow('내 도구바 순서', '도구바와 같은 순서입니다.', viewBtn('cat', '카테고리별로 보기'))}
         <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
         st.bar.map((k, i) => card(k, `<span style="width:20px;flex:none;text-align:right;font-size:12px;color:#666;pointer-events:none">${i + 1}</span>`)).join('') + `</div>` +
         (rest.length ? `<div style="display:flex;align-items:baseline;gap:10px;border-top:2px solid #111;padding-top:8px"><h2 style="margin:0;font-size:15px;font-weight:700">도구바에 없는 도구</h2><span style="font-size:12px;color:#666">+를 누르면 도구바 끝에 추가됩니다.</span></div>
@@ -775,10 +783,6 @@ function panelHTML(st, variant, box) {
   <div data-body style="flex:1;min-height:0;display:flex;flex-direction:column">${b.html}</div>
   <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px">
     <p style="margin:0;font-size:13px;color:#555">도구를 누르면 열립니다. + 표시는 도구바에 없는 도구이며, 누르면 도구바에 추가됩니다.</p>
-    <div role="tablist" aria-label="전체 도구 보기 방식" style="flex:none;display:flex;border:1px solid #111;border-radius:4px;overflow:hidden">
-      <button type="button" role="tab" class="vtab" data-view="cat" aria-selected="${st.view === 'cat'}">카테고리</button>
-      <button type="button" role="tab" class="vtab" data-view="order" aria-selected="${st.view === 'order'}">순서 유지</button>
-    </div>
   </div>
 </section>`;
 }
@@ -789,7 +793,7 @@ function wirePanel(root, getSt, getVariant, rerender) {
     const st = getSt(); if (!st) return;
     if (e.target.closest('[data-toggle]')) { st.open = !st.open; rerender(); if (st.open) focusSearch(root, st); return; }
     const v = e.target.closest('[data-view]');
-    if (v) { st.view = v.dataset.view; rerender(); focusSearch(root, st, false); return; }
+    if (v) { st.view = v.dataset.view; rerender(); focusSearch(root, st, false); const nb = root.querySelector('[data-view]'); if (nb) nb.focus(); return; }
     const add = e.target.closest('[data-add]');
     if (add) { st.bar = st.bar.concat(add.dataset.add); refreshBody(root, st, getVariant()); return; }
     if (e.target.closest('[data-pick]')) { st.open = false; rerender(); }
