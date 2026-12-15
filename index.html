@@ -1,665 +1,936 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>툴킷 대시보드</title>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Square+Round:wght@400;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<title>툴킷 개선 시안 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; font-family: "NanumSquareRound", sans-serif; background: #e8e8e6; overflow: hidden; }
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 
-/* ── GNB ── */
-.gnb {
-  height: 48px; background: #fff;
-  border-bottom: 1px solid #DCDCDC;
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 20px; flex-shrink: 0;
-}
-.gnb-logo { font-size: 15px; font-weight: 800; color: #222; }
-.gnb-chip {
-  font-size: 12px; font-weight: 800; padding: 5px 16px;
-  border-radius: 99px; border: 1.5px solid #DCDCDC;
-  color: #888; cursor: pointer; background: #fff;
-  font-family: "NanumSquareRound", sans-serif;
-}
-.gnb-chip.active { background: #222; color: #fff; border-color: #222; }
-.gnb-right { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 12px; color: #aaa; }
-.res-indicator {
-  font-size: 11px; font-weight: 800; color: #ff4600;
-  background: #fff0eb; border: 1px solid #ffd0bc;
-  border-radius: 99px; padding: 3px 10px;
-}
+/* ---------- 시연용 막대와 축소 영역 ---------- */
+body{background:#F1F1F2;font-family:'Noto Sans KR',sans-serif;color:#111}
+.demo-bar{position:sticky;top:0;z-index:10;height:52px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:12px;background:#040407;color:#FFF}
+.demo-tag{font-size:12px;font-weight:700;color:#9A9A9E}
+.demo-nav{display:flex;gap:6px}
+.demo-btn{height:36px;padding:0 14px 0 6px;display:flex;align-items:center;gap:8px;border:1px solid #333;border-radius:18px;background:#040407;color:#D0D0D2;font-size:14px;font-weight:500;cursor:pointer}
+.demo-btn b{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#333;color:#FFF;font-size:13px}
+.demo-btn[aria-current="true"]{background:#FFF;color:#111;border-color:#FFF;font-weight:700}
+.demo-btn[aria-current="true"] b{background:#111}
+.demo-reset{margin-left:auto;height:36px;padding:0 16px;border:1px solid #9A9A9E;border-radius:18px;background:#040407;color:#FFF;font-size:14px;font-weight:700;cursor:pointer}
+.demo-view{padding:12px 16px 16px}
+.fitbox{position:relative;margin:0 auto;overflow:hidden}
+.fit{position:absolute;left:0;top:0;width:1539px;height:866px;transform-origin:0 0}
+.set[hidden]{display:none}
+.set{position:absolute;left:0;top:0}
 
-/* ── 전체 레이아웃 ── */
-.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-.body { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+/* ---------- 시안 1, 2 공용 ---------- */
+.dc{position:relative;overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#111}
+.dc input{font-family:inherit}
+.hot{position:absolute;display:block;padding:0;border:0;background:none;border-radius:6px;cursor:pointer}
+.round-tools{position:absolute;width:52px;height:52px;box-sizing:border-box;padding:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;border:2px solid #FF4600;background:#FFFFFF;color:#FF4600}
+.round-tools[aria-expanded="true"]{background:#FF4600;color:#FFFFFF}
+.new{margin-left:5px;padding:1px 5px;border-radius:8px;background:#D13C00;color:#FFF;font-size:10px;font-weight:700}
+.vtab{height:32px;padding:0 12px;border:0;cursor:pointer;font-size:13px;font-weight:700;background:#FFF;color:#111}
+.vtab[aria-selected="true"]{background:#111;color:#FFF}
+.plus{position:absolute;width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #FF4600;background:#FFF;color:#D13C00;font-weight:900;line-height:1;cursor:pointer}
+.atab{flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-sizing:border-box;border:0;background:#FFF;color:#111;cursor:pointer}
+.atab[aria-current="page"]{background:#111;color:#FFF;cursor:default}
 
-/* ── 기본 틀 ── */
-.base-area {
-  flex: 1; background: #f2f2f2;
-  display: grid;
-  gap: 10px; padding: 10px;
-  min-width: 0; min-height: 0;
-  overflow: hidden;
-}
-.base-cell {
-  background: #fff; border: 1px solid #DCDCDC; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  flex-direction: column; text-align: center; gap: 4px; overflow: hidden;
-}
-.lbl { font-size: 11px; color: #aaa; }
-.cell-datetime { color: #185FA5; }
-.cell-weather  { color: #185FA5; }
-.cell-notice   { background: #fafafa; color: #666; flex-direction: row; justify-content: flex-start; padding: 0 18px; font-size: 15px; font-weight: 700; }
-.cell-timetable { background: #fff; }
-.cell-schedule  { background: #fff; }
+/* 화면 무대: 현재 화면 크기에 맞춥니다. 전환 중에는 두 화면 중 큰 쪽 크기를 씁니다. */
+#stage{position:relative;overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#111}
+.screen{position:absolute;left:0;top:0;overflow:hidden}
+.screen[hidden]{display:none}
+/* 헤더(로고, 탭)는 고정, 그 아래 본문만 슬라이드합니다. */
+.hdr{position:absolute;left:0;top:0;height:67px;overflow:hidden;z-index:1}
+.bdy{position:absolute;left:0;top:67px;overflow:hidden;will-change:transform}
+.screen.leaving .hdr{visibility:hidden}
 
-.tt-row {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 13px; color: #27500A; padding: 6px 12px;
-  background: #EAF3DE; border-radius: 5px; width: 100%;
-}
-.tt-row.current { background: #3B6E25; color: #fff; }
-.sc-row {
-  font-size: 13px; color: #3C3489; padding: 6px 12px;
-  background: #EEEDFE; border-radius: 5px; width: 100%;
-}
-.meal-box {
-  width: 100%; padding: 8px 12px;
-  background: #fff0eb; border: 0.5px solid #ffd0bc; border-radius: 6px;
-}
-.meal-title { font-size: 11px; color: #cc3d00; font-weight: 800; }
-.meal-content { font-size: 12px; color: #854F0B; margin-top: 3px; }
+/* 상단 탭 (배경 스크린샷 위에 다시 그린 것) */
+.tabbar{position:absolute;width:420px;height:44px}
+.tabs{position:absolute;left:6px;top:6px;height:32px;box-sizing:border-box;display:flex;border:1px solid #E5E5E5;border-radius:4px;overflow:hidden}
+.tab{width:84px;height:30px;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:0;font-family:inherit;font-size:14px;border:0;background:#FFF;color:#111;font-weight:500;cursor:pointer}
+.tab.wide{width:100px}
+.tab[aria-current="page"]{background:#040407;color:#FFF;font-weight:700;cursor:default}
+.gear{position:absolute;left:287px;top:6px;width:32px;height:32px;box-sizing:border-box;padding:0;border:1px solid #E5E5E5;border-radius:6px;background:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer}
 
-/* ── 위젯 영역 ── */
-.widget-wrap {
-  background: #e0e0de;
-  display: flex; flex-direction: column;
-  flex-shrink: 0; overflow: hidden;
-  transition: width .25s ease, height .25s ease;
-}
-.widget-wrap.folded-h { width: 0 !important; border: none !important; overflow: hidden; }
-.widget-wrap.folded-v { height: 0 !important; border: none !important; overflow: hidden; }
+/* 진입 확인 창 */
+.dim{position:absolute;left:0;top:0;z-index:2;background:rgba(0,0,0,0.5)}
+.dim[hidden]{display:none}
+.dlg{position:absolute;width:520px;box-sizing:border-box;background:#FFF;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:20px;box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+.dlg h1{margin:0;font-size:24px;font-weight:900}
+.dlg .lead{margin:0;font-size:15px;line-height:1.5;color:#444}
+.dlg .box{background:#F3F4F6;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.dlg .li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}
+.dlg .li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#111;margin-top:10px}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end}
+.btn-cancel{height:48px;padding:0 24px;box-sizing:border-box;display:flex;align-items:center;font-size:16px;font-weight:700;border:1px solid #BDBDBD;border-radius:24px;background:#FFF;color:#111;cursor:pointer}
+.btn-open{height:48px;padding:0 28px;box-sizing:border-box;display:flex;align-items:center;font-size:16px;font-weight:700;border:0;border-radius:24px;background:#111;color:#FFF;cursor:pointer}
 
-.widget-topbar {
-  display: flex; align-items: center; gap: 5px;
-  padding: 6px 8px; flex-shrink: 0;
-}
-.w-btn {
-  font-size: 10px; font-weight: 800; font-family: "NanumSquareRound", sans-serif;
-  padding: 4px 10px; border-radius: 99px;
-  border: 1.5px solid #DCDCDC; background: #fff; color: #555; cursor: pointer;
-}
-.fold-btn {
-  margin-left: auto; font-size: 12px; color: #888;
-  background: #fff; border: 1.5px solid #DCDCDC; border-radius: 99px;
-  padding: 4px 10px; cursor: pointer; font-weight: 800;
-  font-family: "NanumSquareRound", sans-serif;
-  transition: all .15s;
-}
-.fold-btn:hover { background: #f2f2f2; }
-
-/* 폴드 해제 버튼 — 기본 틀 우측 or 하단에 노출 */
-.unfold-btn-h {
-  position: absolute; right: 0; top: 50%;
-  transform: translateY(-50%);
-  width: 20px; height: 48px;
-  background: #e0e0de; border: 1px solid #ccc;
-  border-radius: 4px 0 0 4px;
-  display: none; align-items: center; justify-content: center;
-  cursor: pointer; font-size: 11px; color: #888; font-weight: 800;
-  z-index: 10;
-}
-.unfold-btn-v {
-  position: absolute; bottom: 52px; left: 50%;
-  transform: translateX(-50%);
-  height: 20px; width: 80px;
-  background: #e0e0de; border: 1px solid #ccc;
-  border-radius: 4px 4px 0 0;
-  display: none; align-items: center; justify-content: center;
-  cursor: pointer; font-size: 11px; color: #888; font-weight: 800;
-  z-index: 10;
-}
-.base-wrap {
-  flex: 1; position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
-}
-
-.widget-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 8px; }
-.widget-scroll::-webkit-scrollbar { width: 4px; }
-.widget-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
-.widget-grid { display: grid; gap: 6px; padding-bottom: 6px; }
-.widget-cell {
-  background: #fff; border: 1px solid #DCDCDC; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  flex-direction: column; gap: 4px; overflow: hidden;
-}
-.w-lbl { font-size: 9px; color: #aaa; }
-.w-name { font-size: 13px; font-weight: 800; color: #333; }
-
-.paging-row {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 4px 10px; flex-shrink: 0;
-}
-.paging-arrow {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; border: 1px solid #ddd;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; color: #aaa;
-}
-.dots { display: flex; gap: 4px; }
-.dot { width: 5px; height: 5px; border-radius: 50%; background: #ccc; }
-.dot.on { background: #ff4600; }
-
-/* ── 도구바 ── */
-.toolbar {
-  background: #fff; border-top: 1px solid #DCDCDC;
-  display: flex; align-items: center; gap: 8px;
-  padding: 0 16px; flex-shrink: 0; height: 52px;
-}
-.tool-icon {
-  width: 34px; height: 34px; border-radius: 7px;
-  background: #f2f2f2; border: 1px solid #ddd;
-  display: flex; align-items: center; justify-content: center; font-size: 17px;
-}
-
-/* ── 시간표 테이블 ── */
-/* ── 시간표 ── */
-.tt-table { width:100%; border-collapse:collapse; font-family:"NanumSquareRound",sans-serif; }
-.tt-table th {
-  font-size:20px; color:#888; font-weight:700;
-  padding:10px 8px; text-align:center;
-  border-bottom:2px solid #e8e8e8;
-}
-.tt-table th.col-today { color:#185FA5; }
-.tt-table td {
-  font-size:20px; text-align:center;
-  padding:10px 8px; border-bottom:1px solid #f0f0f0; color:#1a1a1a;
-  vertical-align:middle;
-}
-.tt-table .td-time { font-size:15px; color:#bbb; line-height:1.6; white-space:nowrap; }
-.tt-table .td-sub { font-weight:800; font-size:22px; }
-.tt-table .td-sub.active { color:#185FA5; }
-.tt-table .col-today-cell { background:#EEF5FF; }
-.tt-table .col-today-cell .td-sub { color:#185FA5; }
-.tt-table tr.current-row td { background:transparent; }
-.tt-table tr.current-row .td-sub { color:#1a1a1a; }
-.tt-table tr.current-row td.col-today-cell { background:#EEF5FF; }
-.tt-table .lunch-row td {
-  color:#ff4600; font-size:18px; font-weight:800;
-  background:#fff7f5; padding:7px 0;
-  letter-spacing:0.5px;
-}
-.tt-title {
-  font-size:26px; font-weight:800; color:#1a1a1a;
-  text-align:center; padding:18px 0 14px;
-  border-bottom:2px solid #e8e8e8;
-  background:#fff; flex-shrink:0; width:100%;
-}
-
-/* ── 달력 ── */
-.cal-wrap { width:100%; }
-.cal-title {
-  font-size:26px; font-weight:800; color:#1a1a1a;
-  text-align:center; padding:18px 0 14px;
-  border-bottom:2px solid #e8e8e8;
-  background:#fff; flex-shrink:0; width:100%;
-}
-.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:8px 0; }
-.cal-head { font-size:18px; text-align:center; padding:6px 0 10px; font-weight:700; color:#888; }
-.cal-head.sun { color:#E24B4A; }
-.cal-head.sat { color:#888; }
-.cal-day {
-  font-size:20px; text-align:center;
-  padding:6px 2px 2px; cursor:default; line-height:1.3;
-  color:#1a1a1a;
-}
-.cal-day.sun { color:#E24B4A; }
-.cal-day.sat { color:#888; }
-.cal-day.today {
-  background:#185FA5; color:#fff !important;
-  border-radius:50%; width:40px; height:40px;
-  display:flex; align-items:center; justify-content:center;
-  margin:auto; font-size:20px; font-weight:800;
-}
-.cal-day.empty { color:transparent; }
-.cal-event { font-size:13px; color:#185FA5; text-align:center; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
-.meal-box {
-  margin:12px 0; padding:10px 14px;
-  background:#fff7f5; border:1px solid #ffd0bc;
-  border-radius:10px;
-}
-.meal-title { font-size:18px; color:#cc3d00; font-weight:800; }
-.meal-content { font-size:18px; color:#854F0B; margin-top:4px; line-height:1.6; }
-
-/* ── 안내 오버레이 ── */
-.bp-notice {
-  position: fixed; bottom: 16px; right: 16px;
-  background: #1a1a1a; color: #fff; border-radius: 10px;
-  padding: 10px 16px; font-size: 11px; line-height: 1.6;
-  z-index: 999; max-width: 280px; pointer-events: none;
-  opacity: 0; transition: opacity .3s;
-}
-.bp-notice.show { opacity: 1; }
-.bp-title-text { font-weight: 800; font-size: 12px; margin-bottom: 4px; color: #ff4600; }
+/* 교사 화면 */
+.t-body{position:absolute;left:0;top:0;width:1539px;height:779px;display:flex}
+.t-aside{flex:none;width:232px;box-sizing:border-box;background:#FFF;border-right:1px solid #DDD;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.t-aside h1{margin:0 0 4px;padding:0 14px;font-size:13px;font-weight:700;color:#666}
+.nav{width:100%;height:48px;padding:0 14px;box-sizing:border-box;border:0;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:16px;font-weight:700;text-align:left;background:#FFF;color:#111}
+.nav[aria-current="true"]{background:#111;color:#FFF}
+.back{margin-top:auto;height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;border:1px solid #111;border-radius:24px;background:#FFF;color:#111;cursor:pointer}
+.banner{flex:none;height:48px;box-sizing:border-box;background:#333;color:#FFF;padding:0 24px;display:flex;align-items:center;gap:16px;font-size:14px}
+.switch{position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;cursor:pointer;background:#9A9A9E}
+.switch span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFF}
+.switch[aria-checked="true"]{background:#FFF}
+.switch[aria-checked="true"] span{left:23px;background:#333}
+main.t-main{flex:1;min-height:0;position:relative;overflow:hidden}
+.pane{position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:28px 32px;overflow:hidden}
+.pane[hidden]{display:none}
+.pane h2{margin:0;font-size:26px;font-weight:900}
+.pane .sub{margin:6px 0 0;font-size:15px;color:#555}
+.card{background:#FFF;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:200px}
+.card h3{margin:0;font-size:20px;font-weight:700}
+.card p{margin:0;font-size:15px;line-height:1.5;color:#444}
+.pill-dark{margin-top:auto;align-self:flex-start;height:44px;padding:0 20px;border:0;border-radius:22px;background:#111;color:#FFF;font-size:15px;font-weight:700;cursor:pointer}
+.pill-line{margin-top:auto;align-self:flex-start;height:44px;padding:0 20px;border:1px solid #111;border-radius:22px;background:#FFF;color:#111;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.cell{height:96px;box-sizing:border-box;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:inherit;border:1px solid #CCC;background:#FFF;color:#111}
+.cell.out{border:1px solid #111;background:#111;color:#FFF}
+.cell.late{border:2px solid #FF4600;background:#FFF;color:#D13C00}
+.chip{height:40px;padding:0 14px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;box-sizing:border-box;border:1px solid #CCC;background:#FFF;color:#111}
+.chip[aria-pressed="true"]{border:1px solid #111;background:#111;color:#FFF}
+.key{height:56px;border:1px solid #CCC;border-radius:12px;background:#FFF;font-family:inherit;font-size:22px;font-weight:700;cursor:pointer;color:#111}
+.dot{width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #111;background:#FFF}
+.dot.on{background:#111}
+.seg{height:42px;padding:0 16px;border:0;background:#FFF;color:#111;font-size:15px;font-weight:700;cursor:pointer}
+.seg + .seg{border-left:1px solid #D0D0D2}
+.seg[aria-pressed="true"]{background:#111;color:#FFF}
+.ac-card{background:#FFF;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ac-card h3{margin:0;font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.ac-card h3 span{font-size:14px;font-weight:500;color:#555}
+.ac-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ac-list li{height:36px;box-sizing:border-box;border:1px solid #D0D0D2;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.ac-list li span{width:24px;color:#666;font-size:13px;font-weight:500}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-
-  <!-- GNB -->
-  <div class="gnb">
-    <span class="gnb-logo">🧰 Tool Kit</span>
-    <div style="display:flex; gap:6px;">
-      <button class="gnb-chip">수업도구</button>
-      <button class="gnb-chip active">대시보드</button>
-    </div>
-    <div class="gnb-right">
-      <span class="res-indicator" id="resIndicator">— × —</span>
-      <span>*****님</span><span>|</span><span>로그아웃</span>
+<!-- 시연용 막대: 시안 1, 2, 3 이동 -->
+<header class="demo-bar">
+  <span class="demo-tag">시연용</span>
+  <nav class="demo-nav" aria-label="시안 선택">
+    <button type="button" class="demo-btn" data-set="1"><b>1</b>클래스보드 전체 도구 · 추천 위젯</button>
+    <button type="button" class="demo-btn" data-set="2"><b>2</b>위젯 영역 전체 도구</button>
+    <button type="button" class="demo-btn" data-set="3"><b>3</b>교사 화면 진입</button>
+  </nav>
+  <button type="button" class="demo-reset" id="demoReset">처음으로</button>
+</header>
+<div class="demo-view" id="demoView">
+  <div class="fitbox" id="fitbox">
+    <div class="fit" id="fit">
+      <div class="set" data-set-pane="1" hidden><div id="set1"></div></div>
+      <div class="set" data-set-pane="2" hidden><div id="set2"></div></div>
+      <div class="set" data-set-pane="3" hidden><div id="stage"></div></div>
     </div>
   </div>
-
-  <!-- 바디 -->
-  <div class="body" id="body">
-
-    <!-- 기본 틀 래퍼 -->
-    <div class="base-wrap" id="baseWrap">
-
-      <!-- 기본 틀 그리드 -->
-      <div class="base-area" id="baseArea" style="grid-template-columns:1fr; grid-template-rows:auto auto 1fr;">
-
-        <!-- 날짜/시간 8 + 날씨 2 -->
-        <div style="display:flex; gap:10px; height:120px;">
-          <div class="base-cell cell-datetime" id="cellDatetime" style="flex:8; flex-direction:row; justify-content:center; gap:24px; overflow:hidden;">
-            <span id="dateVal" style="font-size:56px; font-weight:800; color:#1a1a1a; white-space:nowrap;"></span>
-            <span id="timeVal" style="font-size:56px; font-weight:800; color:#1a1a1a; white-space:nowrap;"></span>
-          </div>
-          <div class="base-cell cell-weather" id="weatherCell" style="flex:2; overflow:hidden;">
-            <span style="font-size:56px; line-height:1;" id="weatherIcon">⛅</span>
-            <div id="weatherText" style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-              <span style="font-size:32px; font-weight:800; color:#1a1a1a; line-height:1.2;">27°C</span>
-              <span style="font-size:18px; color:#aaa;">맑음</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 한줄 안내 -->
-        <div class="base-cell cell-notice" id="noticeCell" style="height:80px; font-size:44px; white-space:nowrap; overflow:hidden;">
-          <span id="noticeText">오늘 3교시 체육 준비물: 체육복, 운동화</span>
-        </div>
-
-        <!-- 시간표 + 학사일정: 1280 이상 좌우, 1280 미만 상하 -->
-        <div id="schedRow" style="display:flex; gap:10px; flex:1; min-height:0; overflow:hidden;">
-
-          <!-- 시간표 -->
-          <div class="base-cell cell-timetable" style="flex:1; padding:0; overflow:hidden; align-items:flex-start; flex-direction:column; border-radius:10px;">
-            <div class="tt-title" style="width:100%; flex-shrink:0;">3학년 1반 주간 시간표</div>
-            <div style="flex:1; overflow-y:auto; width:100%; padding:0 16px 16px;">
-            <table class="tt-table">
-              <thead>
-                <tr>
-                  <th>시간</th>
-                  <th>월</th><th>화</th><th>수</th><th>목</th>
-                  <th class="col-today">금</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="td-time">1교시<br>09:00~09:40</td>
-                  <td class="td-sub">국어</td><td class="td-sub">수학</td><td class="td-sub">사회</td><td class="td-sub">국어</td>
-                  <td class="td-sub col-today-cell">영어</td>
-                </tr>
-                <tr>
-                  <td class="td-time">2교시<br>09:50~10:30</td>
-                  <td class="td-sub">수학</td><td class="td-sub">국어</td><td class="td-sub">수학</td><td class="td-sub">과학</td>
-                  <td class="td-sub col-today-cell">국어</td>
-                </tr>
-                <tr class="current-row">
-                  <td class="td-time">3교시<br>10:40~11:20</td>
-                  <td class="td-sub">사회</td><td class="td-sub">과학</td><td class="td-sub">국어</td><td class="td-sub">수학</td>
-                  <td class="td-sub col-today-cell">수학</td>
-                </tr>
-                <tr>
-                  <td class="td-time">4교시<br>11:30~12:10</td>
-                  <td class="td-sub active">체육</td><td class="td-sub">미술</td><td class="td-sub active">영어</td><td class="td-sub active">체육</td>
-                  <td class="td-sub col-today-cell">미술</td>
-                </tr>
-                <tr class="lunch-row">
-                  <td colspan="6">점심시간</td>
-                </tr>
-                <tr>
-                  <td class="td-time">5교시<br>13:00~13:40</td>
-                  <td class="td-sub">음악</td><td class="td-sub">도덕</td><td class="td-sub">과학</td><td class="td-sub">음악</td>
-                  <td class="td-sub col-today-cell">사회</td>
-                </tr>
-                <tr>
-                  <td class="td-time">6교시<br>13:50~14:30</td>
-                  <td></td><td></td><td></td><td class="td-sub">도덕</td>
-                  <td class="td-sub col-today-cell"></td>
-                </tr>
-              </tbody>
-            </table>
-            </div>
-          </div>
-
-          <!-- 학사일정 + 급식 래퍼 -->
-          <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0; min-width:0;">
-          <!-- 학사일정 (달력) -->
-          <div class="base-cell cell-schedule" style="flex:1; padding:0; overflow:hidden; align-items:flex-start; flex-direction:column; border-radius:10px; min-height:0;">
-            <div class="cal-title" style="width:100%; flex-shrink:0;">아이스크림초등학교 학사일정</div>
-            <div style="flex:1; overflow-y:auto; width:100%; padding:0 16px 16px;">
-            <div class="cal-wrap" style="padding:4px 0;">
-              <div class="cal-grid">
-                <div class="cal-head sun">일</div><div class="cal-head">월</div><div class="cal-head">화</div>
-                <div class="cal-head">수</div><div class="cal-head">목</div><div class="cal-head">금</div>
-                <div class="cal-head sat">토</div>
-                <!-- 6월 2026 -->
-                <div class="cal-day empty"></div>
-                <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div>
-                <div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day sat">6</div>
-                <div class="cal-day sun">7</div><div class="cal-day">8</div><div class="cal-day">9</div>
-                <div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day sat">13</div>
-                <div class="cal-day sun">14</div><div class="cal-day">15</div><div class="cal-day">16</div>
-                <div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day sat">20</div>
-                <div class="cal-day sun">21</div><div class="cal-day">22</div><div class="cal-day">23</div>
-                <div class="cal-day">24</div><div class="cal-day">25</div>
-                <div style="display:flex;flex-direction:column;align-items:center;">
-                  <div class="cal-day today">26</div>
-                </div>
-                <div class="cal-day sat">27<div class="cal-event">재량휴업</div></div>
-                <div class="cal-day sun">28</div><div class="cal-day">29</div><div class="cal-day">30</div>
-                <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
-              </div>
-              <div style="margin-top:12px; background:#f5f5f5; border-radius:10px; padding:12px 14px;">
-                <div style="font-size:20px; font-weight:800; color:#1a1a1a; margin-bottom:8px;">오늘의 일정</div>
-                <div style="font-size:18px; color:#aaa;">오늘의 일정이 없습니다.</div>
-              </div>
-            </div>
-            <!-- 스크롤 영역 닫기 -->
-            </div>
-          <!-- 학사일정 셀 닫기 -->
-          </div>
-          <!-- 급식: 학사일정 하단, 동일 너비 -->
-          <div style="flex-shrink:0; background:#fff8f3; border:1.5px solid #ffd0bc; border-radius:10px; padding:14px 18px;">
-            <div class="meal-title">🍚 오늘의 급식</div>
-            <div class="meal-content" style="margin-top:6px;">잡곡밥 · 된장국 · 불고기 · 깍두기 · 우유</div>
-          </div>
-          <!-- 래퍼 닫기 -->
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- 폴드 해제 버튼 (가로 폴드시) -->
-      <div class="unfold-btn-h" id="unfoldH" onclick="toggleFold()">›</div>
-      <!-- 폴드 해제 버튼 (세로 폴드시) -->
-      <div class="unfold-btn-v" id="unfoldV" onclick="toggleFold()">∨ 위젯</div>
-
-    </div>
-
-    <!-- 위젯 영역 -->
-    <div class="widget-wrap" id="widgetWrap" style="width:420px; border-left:1px solid #ccc;">
-      <div class="widget-topbar">
-        <span class="w-btn">+ 위젯 추가</span>
-        <span class="w-btn">위젯 편집</span>
-        <button class="fold-btn" id="foldBtn" onclick="toggleFold()">폴드 &lt;</button>
-      </div>
-      <div class="widget-scroll" id="widgetScroll">
-        <div class="widget-grid" id="widgetGrid" style="grid-template-columns:200px 200px; grid-auto-rows:200px;">
-          <div class="widget-cell"><span class="w-lbl">소 (200×200)</span><span class="w-name">⏱ 타이머</span></div>
-          <div class="widget-cell"><span class="w-lbl">소</span><span class="w-name">🔊 효과음</span></div>
-          <div class="widget-cell" style="grid-column:1/span 2;"><span class="w-lbl">중 (400×200)</span><span class="w-name">🎯 점수판</span></div>
-          <div class="widget-cell" style="grid-column:1/span 2;"><span class="w-lbl">중</span><span class="w-name">📅 디데이</span></div>
-        </div>
-      </div>
-      <div class="paging-row">
-        <span class="paging-arrow">‹</span>
-        <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
-        <span class="paging-arrow">›</span>
-      </div>
-      <div class="toolbar">
-        <div class="tool-icon">⏱</div>
-        <div class="tool-icon">🎯</div>
-        <div class="tool-icon">✏️</div>
-        <div class="tool-icon">🌡</div>
-        <div class="tool-icon">📋</div>
-        <div style="margin-left:auto;"><div class="tool-icon">⚙️</div></div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<div class="bp-notice" id="bpNotice">
-  <div class="bp-title-text" id="bpTitle"></div>
-  <div id="bpDesc"></div>
 </div>
 
 <script>
-const WIDGET_W = 420;
-let isFolded = false;
-let isHorizontal = true; // 현재 좌우 레이아웃 여부
-let lastBp = '';
-let noticeTimer;
+(() => {
+'use strict';
 
-// 시계
-function updateClock() {
-  const now = new Date();
-  const days = ['일','월','화','수','목','금','토'];
-  document.getElementById('dateVal').textContent =
-    `${now.getFullYear()}. ${String(now.getMonth()+1).padStart(2,'0')}. ${String(now.getDate()).padStart(2,'0')} (${days[now.getDay()]})`;
-  document.getElementById('timeVal').textContent =
-    `${String(now.getHours()).padStart(2,'0')} : ${String(now.getMinutes()).padStart(2,'0')}`;
-}
-updateClock();
-setInterval(() => { updateClock(); fitDatetimeFont(); }, 1000);
+/* ---------- 공통 ---------- */
+const ORDER = ['tool', 'class', 'teacher'];          // 탭 순서(왼쪽 -> 오른쪽)
+const MENUS = ['home', 'attend', 'roster', 'notes', 'docs', 'assign'];  // 교사 화면 메뉴 순서
+const DUR = 280;
+const EASE = 'cubic-bezier(0.215, 0.61, 0.355, 1)';  // ease-out (cubic)
+const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// 폴드 토글
-function toggleFold() {
-  isFolded = !isFolded;
-  applyFold();
-}
+const SIZE = { tool: [1479, 833], class: [1539, 866], teacher: [1539, 866] };
 
-function applyFold() {
-  const widgetWrap = document.getElementById('widgetWrap');
-  const foldBtn = document.getElementById('foldBtn');
-  const unfoldH = document.getElementById('unfoldH');
-  const unfoldV = document.getElementById('unfoldV');
+const LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
+const GEAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
 
-  if (isFolded) {
-    if (isHorizontal) {
-      widgetWrap.classList.add('folded-h');
-      unfoldH.style.display = 'flex';
-      unfoldV.style.display = 'none';
-      foldBtn.textContent = '펼치기 ›';
-    } else {
-      widgetWrap.classList.add('folded-v');
-      unfoldV.style.display = 'flex';
-      unfoldH.style.display = 'none';
-      foldBtn.textContent = '펼치기 ∧';
+const tabbar = (left, top, bg) => `
+<div class="tabbar" style="left:${left}px;top:${top}px;background:${bg}">
+  <nav class="tabs" aria-label="모드 전환">
+    <button type="button" class="tab" data-go="tool">수업도구</button>
+    <button type="button" class="tab" data-go="class">클래스보드</button>
+    <button type="button" class="tab wide" data-go="teacher">${LOCK}교사 화면</button>
+  </nav>
+  <button type="button" class="gear" aria-label="설정">${GEAR}</button>
+</div>`;
+
+const confirmDlg = (id, w, h, left, top) => `
+<div class="dim" data-dim hidden style="width:${w}px;height:${h}px">
+  <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="${id}" style="left:${left}px;top:${top}px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h1 id="${id}">교사 화면을 열까요?</h1>
+      <p class="lead">교사 화면에는 학생 정보가 표시됩니다. 지금 화면이 학생에게 보이고 있을 수 있습니다.</p>
+    </div>
+    <div class="box">
+      <div class="li">학생 이름은 기본으로 가려서 표시됩니다.</div>
+      <div class="li">누가기록은 비밀번호를 확인한 뒤 열립니다.</div>
+      <div class="li">5분 동안 입력이 없으면 클래스보드로 돌아갑니다.</div>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn-cancel" data-cancel>취소</button>
+      <button type="button" class="btn-open" data-open>교사 화면 열기</button>
+    </div>
+  </section>
+</div>`;
+
+/* ---------- 화면 마크업 ---------- */
+const stage = document.getElementById('stage');
+stage.innerHTML = `
+<div class="screen" data-screen="tool" hidden style="width:1479px;height:833px">
+  <div class="bdy" style="width:1479px;height:766px;background:#F1F1F2">
+    <img src="./images/bg-tool.png" alt="" style="position:absolute;left:0;top:-67px;width:1479px;height:833px">
+  </div>
+  <div class="hdr" style="width:1479px;background:#F1F1F2">
+    <h1 class="vh">수업도구</h1>
+    <img src="./images/bg-tool.png" alt="" style="position:absolute;left:0;top:0;width:1479px;height:833px">
+    ${tabbar(178, 16, '#F1F1F2')}
+  </div>
+  ${confirmDlg('dlg-tool', 1479, 833, 479, 251)}
+</div>
+
+<div class="screen" data-screen="class" hidden style="width:1539px;height:866px">
+  <div class="bdy" style="width:1539px;height:799px;background:#FFF">
+    <img src="./images/bg-classboard.png" alt="" style="position:absolute;left:0;top:-67px;width:1539px;height:866px">
+  </div>
+  <div class="hdr" style="width:1539px;background:#FFF">
+    <h1 class="vh">클래스보드</h1>
+    <img src="./images/bg-classboard.png" alt="" style="position:absolute;left:0;top:0;width:1539px;height:866px">
+    ${tabbar(165, 12, '#FFF')}
+  </div>
+  ${confirmDlg('dlg-class', 1539, 866, 509, 268)}
+</div>
+
+<div class="screen" data-screen="teacher" hidden style="width:1539px;height:866px">
+  <div class="hdr" style="width:1539px;background:#FFF">
+    <img src="./images/bg-classboard.png" alt="" style="position:absolute;left:0;top:0;width:1539px;height:866px">
+    ${tabbar(165, 12, '#FFF')}
+  </div>
+  <div class="bdy" style="width:1539px;height:799px;background:#F1F1F2">
+  <div style="position:absolute;left:0;top:779px;width:1539px;height:20px;overflow:hidden;background:#FFF"><img src="./images/bg-classboard.png" alt="" style="position:absolute;left:0;top:-846px;width:1539px;height:866px"></div>
+  <div class="t-body">
+    <aside class="t-aside">
+      <h1>교사 화면</h1>
+      <button type="button" class="nav" data-menu="home">홈</button>
+      <button type="button" class="nav" data-menu="attend">출결</button>
+      <button type="button" class="nav" data-menu="roster">명렬</button>
+      <button type="button" class="nav" data-menu="notes">누가기록<span style="margin-left:auto;display:flex">${LOCK}</span></button>
+      <button type="button" class="nav" data-menu="docs">공문서 만들기</button>
+      <button type="button" class="nav" data-menu="assign">반편성</button>
+      <button type="button" class="back" data-go="class">클래스보드로 돌아가기</button>
+    </aside>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <div class="banner" role="status">
+        <span style="font-weight:700">학생에게 보이는 화면일 수 있습니다.</span>
+        <span style="color:#D0D0D2">5분 동안 입력이 없으면 클래스보드로 돌아갑니다.</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700">이름 가리기
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-label="이름 가리기" id="mask"><span></span></button>
+        </span>
+      </div>
+      <main class="t-main" id="tmain">
+
+        <section class="pane" data-pane="home" hidden>
+          <div style="display:flex;flex-direction:column;gap:24px">
+            <div><h2>오늘 할 일</h2><p class="sub">업무 도구를 한곳에서 열고 확인합니다.</p></div>
+            <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px">
+              <article class="card"><h3>출결</h3><p>오늘 출결을 입력하고 결석, 지각 현황을 확인합니다.</p>
+                <button type="button" class="pill-dark" data-menu-link="attend">출결 입력하기</button></article>
+              <article class="card"><h3>누가기록</h3><p>학생별로 오늘 있었던 일을 기록합니다. 비밀번호 확인 후 열립니다.</p>
+                <button type="button" class="pill-line" data-menu-link="notes">${LOCK}누가기록 열기</button></article>
+              <article class="card"><h3>공문서 만들기</h3><p>서식을 골라 학급 정보를 채워 넣고 바로 작성합니다.</p>
+                <button type="button" class="pill-line" data-menu-link="docs">서식 고르기</button></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="attend" hidden>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="display:flex;align-items:flex-end;gap:16px">
+              <div><h2>출결</h2><p class="sub">7월 22일 수요일 · 학생을 누르면 출석, 결석, 지각 순서로 바뀝니다.</p></div>
+              <div style="margin-left:auto;display:flex;gap:8px;font-size:14px;font-weight:700" aria-live="polite">
+                <span style="padding:8px 14px;border-radius:20px;background:#FFF;border:1px solid #CCC">출석 <span id="cntIn"></span></span>
+                <span style="padding:8px 14px;border-radius:20px;background:#111;color:#FFF">결석 <span id="cntOut"></span></span>
+                <span style="padding:8px 14px;border-radius:20px;background:#FFF;border:2px solid #FF4600;color:#D13C00">지각 <span id="cntLate"></span></span>
+              </div>
+            </div>
+            <div id="attGrid" style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="roster" hidden>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div><h2>명렬</h2><p class="sub">우리 반 학생 24명</p></div>
+            <div id="rosterGrid" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="notes" hidden>
+          <div id="notesLocked" style="display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:24px">
+            <div style="text-align:center"><h2>누가기록</h2><p class="sub" style="margin-top:8px">비밀번호 4자리를 입력해 주십시오.</p></div>
+            <div id="dots" style="display:flex;gap:14px" aria-hidden="true"></div>
+            <div id="keys" style="display:grid;grid-template-columns:repeat(3, 88px);gap:10px"></div>
+          </div>
+          <div id="notesOpen" hidden style="flex-direction:column;gap:18px">
+            <div style="display:flex;align-items:flex-end">
+              <div><h2>누가기록</h2><p class="sub">학생을 선택하고 오늘 있었던 일을 기록합니다.</p></div>
+              <button type="button" id="relock" style="margin-left:auto;height:44px;padding:0 18px;border:1px solid #111;border-radius:22px;background:#FFF;color:#111;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">${LOCK}잠그기</button>
+            </div>
+            <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+            <div style="background:#FFF;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px">
+              <label for="memo" style="font-size:16px;font-weight:700"><span id="pickedName"></span> 학생 기록</label>
+              <textarea id="memo" rows="4" placeholder="오늘 있었던 일을 입력합니다." style="width:100%;box-sizing:border-box;border:1px solid #BDBDBD;border-radius:10px;padding:14px;font-family:inherit;font-size:16px;resize:none"></textarea>
+              <button type="button" style="align-self:flex-end;height:44px;padding:0 24px;border:0;border-radius:22px;background:#111;color:#FFF;font-size:15px;font-weight:700;cursor:pointer">저장</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="docs" hidden>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div><h2>공문서 만들기</h2><p class="sub">서식을 고르면 학급 정보가 자동으로 채워집니다.</p></div>
+            <div id="docGrid" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="assign" hidden>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="display:flex;align-items:flex-end;gap:16px">
+              <div><h2>반편성</h2><p class="sub">우리 반 학생 24명을 다음 학년 반으로 고르게 나눕니다.</p></div>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+                <span style="font-size:15px;font-weight:700">나눌 반 수</span>
+                <div role="group" aria-label="나눌 반 수" style="display:flex;border:1px solid #111;border-radius:22px;overflow:hidden">
+                  <button type="button" class="seg" data-classes="2">2개 반</button>
+                  <button type="button" class="seg" data-classes="3">3개 반</button>
+                  <button type="button" class="seg" data-classes="4">4개 반</button>
+                </div>
+                <button type="button" id="reassign" style="height:44px;padding:0 20px;border:1px solid #111;border-radius:22px;background:#FFF;color:#111;font-size:15px;font-weight:700;cursor:pointer">다시 배정하기</button>
+              </div>
+            </div>
+            <div id="assignGrid" style="display:grid;gap:16px"></div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <p style="margin:0;font-size:14px;color:#555">배정 결과는 저장하기 전까지 바뀔 수 있습니다.</p>
+              <button type="button" style="margin-left:auto;height:44px;padding:0 24px;border:0;border-radius:22px;background:#111;color:#FFF;font-size:15px;font-weight:700;cursor:pointer">저장</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+  </div>
+</div>`;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const screens = Object.fromEntries($$('.screen', stage).map((el) => [el.dataset.screen, el]));
+const panes = Object.fromEntries($$('.pane', stage).map((el) => [el.dataset.pane, el]));
+
+/* ---------- 슬라이드 전환 (화면, 메뉴 공용) ---------- */
+// 진행 중인 전환이 있으면 즉시 끝내고 새 전환을 시작합니다.
+function makeSlider() {
+  let running = null;
+  const slide = function (outEl, inEl, dir, distance, done) {
+    if (running) running.finish();
+    inEl.hidden = false;
+    outEl.classList.add('leaving');
+    const end = () => {
+      if (!running) return;
+      running.anims.forEach((a) => a.cancel());
+      running = null;
+      outEl.hidden = true;
+      outEl.classList.remove('leaving');
+      outEl.inert = false;
+      done && done();
+    };
+    if (reduceMQ.matches || !inEl.animate) {
+      running = { anims: [], finish: end };
+      end();
+      return;
     }
-  } else {
-    widgetWrap.classList.remove('folded-h', 'folded-v');
-    unfoldH.style.display = 'none';
-    unfoldV.style.display = 'none';
-    foldBtn.textContent = isHorizontal ? '폴드 <' : '폴드 ∨';
-  }
+    outEl.inert = true;
+    const opt = { duration: DUR, easing: EASE, fill: 'both' };
+    const anims = [
+      outEl.querySelector('.bdy').animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * distance}px)` }], opt),
+      inEl.querySelector('.bdy').animate([{ transform: `translateX(${dir * distance}px)` }, { transform: 'translateX(0)' }], opt),
+    ];
+    running = { anims, finish: end };
+    anims[1].onfinish = end;
+  };
+  slide.finish = () => { if (running) running.finish(); };
+  return slide;
 }
 
-// 반응형
-function applyLayout() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const body = document.getElementById('body');
-  const baseArea = document.getElementById('baseArea');
-  const widgetWrap = document.getElementById('widgetWrap');
-  const widgetGrid = document.getElementById('widgetGrid');
-  const foldBtn = document.getElementById('foldBtn');
+/* ---------- 상위 화면 상태 ---------- */
+let screen = 'class';
+const slideScreen = makeSlider();
 
-  document.getElementById('resIndicator').textContent = `${w} × ${h}`;
-
-  let bp = '';
-  let title = '';
-  let desc = '';
-
-  if (w >= 1280) {
-    bp = 'wide';
-    isHorizontal = true;
-    body.style.flexDirection = 'row';
-    baseArea.style.gridTemplateColumns = '1fr';
-    baseArea.style.gridTemplateRows = 'auto auto 1fr';
-    widgetWrap.style.width = WIDGET_W + 'px';
-    widgetWrap.style.height = 'auto';
-    widgetWrap.style.maxHeight = 'none';
-    widgetWrap.style.borderLeft = isFolded ? 'none' : '1px solid #ccc';
-    widgetWrap.style.borderTop = 'none';
-    widgetWrap.style.flexShrink = '0';
-    widgetGrid.style.gridTemplateColumns = '200px 200px';
-    widgetGrid.style.gridAutoRows = '200px';
-    foldBtn.textContent = isFolded ? '펼치기 ›' : '폴드 <';
-    // 1280 이상: 시간표+학사일정 좌우 배치
-    document.getElementById('schedRow').style.flexDirection = 'row';
-    // 날씨: 1280 이상 좌우 배치
-    document.getElementById('weatherCell').style.flexDirection = 'row';
-    document.getElementById('weatherCell').style.gap = '16px';
-    document.getElementById('weatherText').style.alignItems = 'flex-start';
-    title = w >= 1920 ? '① PC 1920×1080 — 기준 레이아웃' : '② PC 1280×720';
-    desc = '기본 틀 (좌) + 위젯 420px 고정 (우) · 폴드 시 기본 틀 100% 확장';
-  } else {
-    // 1280 미만: body는 row 유지, 좌측=기본틀(시간표/학사일정 상하), 우측=위젯 고정
-    bp = w >= 768 ? 'medium' : 'narrow';
-    isHorizontal = true;
-    body.style.flexDirection = 'row';
-    baseArea.style.gridTemplateColumns = '1fr';
-    baseArea.style.gridTemplateRows = 'auto auto 1fr';
-    widgetWrap.style.width = WIDGET_W + 'px';
-    widgetWrap.style.height = 'auto';
-    widgetWrap.style.maxHeight = 'none';
-    widgetWrap.style.borderLeft = isFolded ? 'none' : '1px solid #ccc';
-    widgetWrap.style.borderTop = 'none';
-    widgetWrap.style.flexShrink = '0';
-    widgetGrid.style.gridTemplateColumns = '200px 200px';
-    widgetGrid.style.gridAutoRows = '200px';
-    foldBtn.textContent = isFolded ? '펼치기 ›' : '폴드 <';
-    // 시간표 위 + 학사일정 아래 (상하 배치)
-    document.getElementById('schedRow').style.flexDirection = 'column';
-    // 날씨: 1280 미만 상하 배치
-    document.getElementById('weatherCell').style.flexDirection = 'column';
-    document.getElementById('weatherCell').style.gap = '4px';
-    document.getElementById('weatherText').style.alignItems = 'center';
-    if (w >= 1024) {
-      title = '④ 패드 가로 (1024~1279px)';
-      desc = '시간표(상)+학사일정(하) 좌측 · 위젯 420px 우측 고정';
-    } else if (w >= 768) {
-      title = '③ 1024px 미만';
-      desc = '시간표(상)+학사일정(하) 좌측 · 위젯 420px 우측 고정';
-    } else {
-      title = '⑤ 768px 미만';
-      desc = '시간표(상)+학사일정(하) 좌측 · 위젯 420px 우측 고정';
-    }
-  }
-
-  applyFold();
-
-  if (bp !== lastBp) {
-    lastBp = bp;
-    showNotice(title, desc);
-  }
+function setStageSize(keys) {
+  stage.style.width = Math.max(...keys.map((k) => SIZE[k][0])) + 'px';
+  stage.style.height = Math.max(...keys.map((k) => SIZE[k][1])) + 'px';
 }
-
-function showNotice(title, desc) {
-  const el = document.getElementById('bpNotice');
-  document.getElementById('bpTitle').textContent = title;
-  document.getElementById('bpDesc').textContent = desc;
-  el.classList.add('show');
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => el.classList.remove('show'), 4000);
-}
-
-function fitWeatherFont() {
-  const cell = document.getElementById('weatherCell');
-  const icon = document.getElementById('weatherIcon');
-  const text = document.getElementById('weatherText');
-  if (!cell || !icon || !text) return;
-  const maxSize = 56;
-  const minSize = 16;
-  const cellW = cell.clientWidth;
-  const cellH = cell.clientHeight;
-  const isRow = cell.style.flexDirection === 'row';
-  let size = maxSize;
-
-  function applySize(s) {
-    icon.style.fontSize = s + 'px';
-    text.querySelectorAll('span').forEach((sp, i) => {
-      sp.style.fontSize = (i === 0 ? Math.max(s * 0.57, 12) : Math.max(s * 0.32, 10)) + 'px';
-    });
-  }
-
-  applySize(size);
-
-  if (isRow) {
-    // 가로 배치: 아이콘 + 텍스트가 너비 안에 들어올 때까지
-    while (size > minSize && cell.scrollWidth > cellW + 2) {
-      size -= 1;
-      applySize(size);
-    }
-  } else {
-    // 세로 배치: 셀 너비 기준으로 아이콘 크기 제한
-    // 아이콘이 셀 너비의 60% 이하가 되도록
-    const targetSize = Math.floor(cellW * 0.55);
-    size = Math.min(maxSize, Math.max(minSize, targetSize));
-    applySize(size);
-  }
-}
-
-function fitDatetimeFont() {
-  const cell = document.getElementById('cellDatetime');
-  const dateEl = document.getElementById('dateVal');
-  const timeEl = document.getElementById('timeVal');
-  if (!cell || !dateEl || !timeEl) return;
-  const maxSize = 56;
-  const minSize = 20;
-  let size = maxSize;
-  dateEl.style.fontSize = size + 'px';
-  timeEl.style.fontSize = size + 'px';
-  while ((dateEl.scrollWidth + timeEl.scrollWidth + 24) > cell.clientWidth - 24 && size > minSize) {
-    size -= 1;
-    dateEl.style.fontSize = size + 'px';
-    timeEl.style.fontSize = size + 'px';
-  }
-}
-
-function fitNoticeFont() {
-  const cell = document.getElementById('noticeCell');
-  const text = document.getElementById('noticeText');
-  if (!cell || !text) return;
-  const maxSize = 44;
-  const minSize = 16;
-  let size = maxSize;
-  text.style.fontSize = size + 'px';
-  while (text.scrollWidth > cell.clientWidth - 36 && size > minSize) {
-    size -= 1;
-    text.style.fontSize = size + 'px';
-  }
-}
-
-window.addEventListener('resize', () => { applyLayout(); fitNoticeFont();
-fitDatetimeFont();
-fitWeatherFont(); fitDatetimeFont(); });
-
-// iPad Safari: 주소창/도구바 표시 여부에 따라 visualViewport가 더 정확하게 반응
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', () => {
-    applyLayout(); fitNoticeFont(); fitDatetimeFont(); fitWeatherFont();
+function syncTabs() {
+  $$('.tab', stage).forEach((t) => {
+    if (t.dataset.go === screen) t.setAttribute('aria-current', 'page');
+    else t.removeAttribute('aria-current');
   });
 }
 
-applyLayout();
-fitNoticeFont();
-fitDatetimeFont();
-fitWeatherFont();
+function goScreen(to) {
+  if (to === screen) return;
+  const from = screen;
+  let dir = ORDER.indexOf(to) > ORDER.indexOf(from) ? 1 : -1;
+  // 예외: 교사 화면 -> 수업도구는 수업도구가 오른쪽에서 밀려 들어옵니다.
+  if (from === 'teacher' && to === 'tool') dir = 1;
+  if (to === 'teacher') resetTeacher();
+  screen = to;
+  syncTabs();
+  setStageSize([from, to]);
+  const distance = Math.max(SIZE[from][0], SIZE[to][0]);
+  slideScreen(screens[from], screens[to], dir, distance, () => {
+    setStageSize([to]);
+    const cur = $(`.tab[data-go="${to}"]`, screens[to]);
+    cur && cur.focus({ preventScroll: true });
+  });
+}
+
+/* ---------- 진입 확인 창 ---------- */
+let dlgReturn = null;
+function openConfirm() {
+  const dim = $('[data-dim]', screens[screen]);
+  if (!dim) return;
+  dlgReturn = document.activeElement;
+  dim.hidden = false;
+  $('[data-open]', dim).focus();
+}
+function closeConfirm(restoreFocus) {
+  const dim = $('[data-dim]', screens[screen]);
+  if (!dim || dim.hidden) return;
+  dim.hidden = true;
+  if (restoreFocus && dlgReturn) dlgReturn.focus();
+  dlgReturn = null;
+}
+
+stage.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    const to = go.dataset.go;
+    if (to === screen) return;
+    if (to === 'teacher') openConfirm();   // 수업도구/클래스보드 -> 교사 화면은 확인을 거칩니다.
+    else goScreen(to);
+    return;
+  }
+  if (e.target.closest('[data-cancel]')) { closeConfirm(true); return; }
+  if (e.target.closest('[data-open]')) { closeConfirm(false); goScreen('teacher'); return; }
+  if (e.target.classList.contains('dim')) { closeConfirm(true); return; }  // 바깥 영역 클릭 = 취소
+  const m = e.target.closest('[data-menu],[data-menu-link]');
+  if (m) goMenu(m.dataset.menu || m.dataset.menuLink);
+});
+
+document.addEventListener('keydown', (e) => {
+  const dim = $('[data-dim]:not([hidden])', stage);
+  if (!dim) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeConfirm(true); return; }
+  if (e.key === 'Tab') {   // 확인 창 안에서만 포커스가 돌게 합니다.
+    const f = $$('button', dim);
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
+
+/* ---------- 교사 화면 상태 ---------- */
+const NAMES = ['김하늘','이서준','박지우','최예린','정도윤','한서아','윤지호','강민서','조은우','임하린','신태오','오유나','서준영','문채원','배지안','홍가온','류시우','송다인','권도현','남세아','장하준','백소율','유건우','노아린'];
+const NEXT = { in: 'out', out: 'late', late: 'in' };
+const LAB = { in: '출석', out: '결석', late: '지각' };
+const DOCS = [
+  { name: '가정통신문', desc: '학급 안내와 협조 사항' },
+  { name: '체험학습 신청서', desc: '학생 정보 자동 입력' },
+  { name: '결석 신고서', desc: '출결 기록과 연결' },
+  { name: '상담 일지', desc: '학생별 상담 내용 기록' },
+];
+const T = { menu: 'home', mask: true, pin: '', unlocked: false, att: {}, sel: 0, classes: 3, seed: 0 };
+
+// 반편성: 학생 순서를 섞은 뒤 지그재그로 나눠 반마다 인원이 고르게 되도록 합니다.
+function assignClasses(n, seed) {
+  const idx = NAMES.map((_, i) => i);
+  let s = seed * 9301 + 49297;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  if (seed > 0) for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const groups = Array.from({ length: n }, () => []);
+  idx.forEach((v, k) => {
+    const round = Math.floor(k / n), pos = k % n;
+    groups[round % 2 ? n - 1 - pos : pos].push(v);
+  });
+  return groups.map((g) => g.sort((a, b) => a - b));
+}
+const show = (n) => (T.mask ? n.charAt(0) + '○○' : n);
+
+// 교사 화면에 들어올 때마다 이름 가리기 켜짐, 누가기록 잠금, 홈 메뉴로 시작합니다. (출결 입력값은 유지)
+function resetTeacher() {
+  T.menu = 'home'; T.mask = true; T.pin = ''; T.unlocked = false;
+  MENUS.forEach((k) => { panes[k].hidden = k !== 'home'; });
+  render();
+}
+
+// 교사 화면 안의 메뉴 전환은 효과 없이 바로 바꿉니다.
+function goMenu(k) {
+  if (k === T.menu) return;
+  panes[T.menu].hidden = true;
+  panes[k].hidden = false;
+  T.menu = k;
+  render();
+}
+
+function render() {
+  $$('.nav', stage).forEach((b) => b.setAttribute('aria-current', String(b.dataset.menu === T.menu)));
+  $('#mask').setAttribute('aria-checked', String(T.mask));
+
+  // 출결
+  let out = 0, late = 0;
+  $('#attGrid').innerHTML = NAMES.map((n, i) => {
+    const st = T.att[i] || 'in';
+    if (st === 'out') out++;
+    if (st === 'late') late++;
+    return `<button type="button" class="cell ${st}" data-i="${i}" aria-label="${i + 1}번 ${show(n)} ${LAB[st]}">
+      <span style="font-size:13px;opacity:0.7">${i + 1}번</span>
+      <span style="font-size:20px;font-weight:700">${show(n)}</span>
+      <span style="font-size:14px;font-weight:700">${LAB[st]}</span></button>`;
+  }).join('');
+  $('#cntIn').textContent = NAMES.length - out - late;
+  $('#cntOut').textContent = out;
+  $('#cntLate').textContent = late;
+
+  // 명렬
+  $('#rosterGrid').innerHTML = NAMES.map((n, i) =>
+    `<div style="height:56px;box-sizing:border-box;background:#FFF;border-radius:10px;padding:0 16px;display:flex;align-items:center;gap:14px;font-size:17px"><span style="width:28px;color:#666;font-size:15px">${i + 1}</span><span style="font-weight:700">${show(n)}</span></div>`
+  ).join('');
+
+  // 누가기록
+  $('#notesLocked').hidden = T.unlocked;
+  $('#notesLocked').style.display = T.unlocked ? 'none' : 'flex';
+  $('#notesOpen').hidden = !T.unlocked;
+  $('#notesOpen').style.display = T.unlocked ? 'flex' : 'none';
+  $('#dots').innerHTML = [0, 1, 2, 3].map((i) => `<span class="dot${i < T.pin.length ? ' on' : ''}"></span>`).join('');
+  $('#chips').innerHTML = NAMES.map((n, i) =>
+    `<button type="button" class="chip" data-pick="${i}" aria-pressed="${T.sel === i}">${i + 1} ${show(n)}</button>`
+  ).join('');
+  $('#pickedName').textContent = show(NAMES[T.sel]);
+
+  // 반편성
+  $$('.seg', stage).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.classes === T.classes)));
+  $('#assignGrid').style.gridTemplateColumns = `repeat(${T.classes}, minmax(0, 1fr))`;
+  $('#assignGrid').innerHTML = assignClasses(T.classes, T.seed).map((g, ci) =>
+    `<article class="ac-card"><h3>${ci + 1}반<span>${g.length}명</span></h3>
+      <ul class="ac-list" style="grid-template-columns:repeat(${T.classes === 2 ? 2 : 1}, minmax(0, 1fr))">${g.map((i) => `<li><span>${i + 1}</span>${show(NAMES[i])}</li>`).join('')}</ul></article>`
+  ).join('');
+}
+
+// 키패드와 서식은 한 번만 그립니다.
+$('#keys').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','del'].map((d) => {
+  if (d === '') return '<span aria-hidden="true"></span>';
+  if (d === 'del') return '<button type="button" class="key" data-key="del" aria-label="한 자리 지우기" style="font-size:16px">지움</button>';
+  return `<button type="button" class="key" data-key="${d}" aria-label="${d} 입력">${d}</button>`;
+}).join('');
+$('#docGrid').innerHTML = DOCS.map((d) =>
+  `<button type="button" style="height:160px;box-sizing:border-box;border:0;border-radius:16px;background:#FFF;padding:20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;cursor:pointer;text-align:left;font-family:inherit;color:#111"><span style="font-size:20px;font-weight:700">${d.name}</span><span style="font-size:14px;color:#555">${d.desc}</span></button>`
+).join('');
+
+const tScreen = screens.teacher;
+tScreen.addEventListener('click', (e) => {
+  const cell = e.target.closest('.cell');
+  if (cell) {
+    const i = +cell.dataset.i;
+    T.att[i] = NEXT[T.att[i] || 'in'];
+    render();
+    $(`.cell[data-i="${i}"]`).focus();
+    return;
+  }
+  const chip = e.target.closest('[data-pick]');
+  if (chip) { T.sel = +chip.dataset.pick; render(); $(`[data-pick="${T.sel}"]`).focus(); return; }
+  const key = e.target.closest('[data-key]');
+  if (key) {
+    const d = key.dataset.key;
+    if (d === 'del') T.pin = T.pin.slice(0, -1);
+    else if (T.pin.length < 4) T.pin += d;
+    T.unlocked = T.pin.length === 4;
+    render();
+    if (T.unlocked) $('#relock').focus();
+    else $(`[data-key="${d}"]`).focus();
+    return;
+  }
+  if (e.target.closest('#relock')) { T.unlocked = false; T.pin = ''; render(); return; }
+  if (e.target.closest('#mask')) { T.mask = !T.mask; render(); return; }
+  const seg = e.target.closest('[data-classes]');
+  if (seg) { T.classes = +seg.dataset.classes; render(); seg.focus(); return; }
+  if (e.target.closest('#reassign')) { T.seed += 1; render(); }
+});
+
+/* ---------- 시작/초기화: 클래스보드 ---------- */
+// 시연 막대에서 시안 3을 고르거나 "처음으로"를 누르면 이 함수로 처음 상태가 됩니다.
+function resetSet3() {
+  slideScreen.finish();
+  Object.values(screens).forEach((s) => { s.hidden = true; s.inert = false; s.classList.remove('leaving'); });
+  $$('[data-dim]', stage).forEach((d) => { d.hidden = true; });
+  dlgReturn = null;
+  screen = 'class';
+  screens.class.hidden = false;
+  setStageSize(['class']);
+  syncTabs();
+  T.att = {}; T.sel = 0; T.classes = 3; T.seed = 0;
+  $('#memo').value = '';
+  resetTeacher();
+}
+resetSet3();
+window.resetSet3 = resetSet3;
+})();
+</script>
+
+<script>
+/* =====================================================================
+   시안 1 (toolkit-set1-class-board), 시안 2 (toolkit-set2-widget-area)
+   원본 .dc.html의 <a href> 이동을 화면 상태 전환으로 옮겼습니다.
+   화면에 들어올 때마다 그 화면 안의 상태(열림, 보기 방식, 검색어 등)는 처음 상태로 시작합니다.
+   ===================================================================== */
+(() => {
+'use strict';
+const P1 = './toolkit-set1-class-board/images/';
+const P2 = './toolkit-set2-widget-area/images/';
+const ICON = ['timer','dice','coin','seat','wheel','score','memo','sound','noise','video','qr','clock','pencil','board','therm','ritual','pick','edu','dust','check','race','bracket','dday','note','role'];
+const img = (base, k) => base + 'i_' + k + '.png';
+const CATS = ['시간·일정','뽑기·게임','학급 운영','판서·필기','소리·환경','자료·연결'];
+const TOOLS = [
+ ['timer','타이머','시간 재기·종료음',0,'time',1,0],
+ ['clock','시계','시계와 알람',0,'time',1,0],
+ ['dday','디데이','남은 날짜 띄우기',0,'time run',1,0],
+ ['pick','랜덤 뽑기','발표자·모둠 정하기',1,'pick group',0,0],
+ ['wheel','돌림판','항목 돌려 뽑기',1,'pick',0,0],
+ ['dice','주사위 던지기','주사위 2개까지',1,'pick',0,0],
+ ['coin','동전 던지기','앞·뒷면 정하기',1,'pick',0,0],
+ ['race','뽑기 레이스','달리기로 뽑기',1,'pick',0,0],
+ ['bracket','대진표','토너먼트 만들기',1,'group',0,0],
+ ['score','점수판','팀별 점수 기록',1,'group',1,0],
+ ['role','1인 1역','역할 배정·점검',2,'run',1,1],
+ ['seat','자리바꾸기','자리 자동 배치',2,'run group',0,0],
+ ['check','체크리스트','과제 제출 확인',2,'run',1,0],
+ ['therm','학급 온도계','공동 목표·보상',2,'run focus',1,0],
+ ['board','판서','알림장·수업 목표',3,'write',1,0],
+ ['note','노트','칸 노트 따라쓰기',3,'write',0,1],
+ ['memo','메모','색깔 메모 붙이기',3,'write',1,0],
+ ['pencil','색연필','화면에 필기하기',3,'write focus',0,0],
+ ['sound','우리반 효과음','음악·선생님 보이스',4,'focus',1,0],
+ ['noise','소음 측정기','교실 소리 확인',4,'focus',1,0],
+ ['dust','미세먼지 측정기','우리 지역 상태',4,'run',1,0],
+ ['ritual','국민 의례','절차별 음원 재생',4,'run',1,0],
+ ['video','영상 재생','유튜브 목록 재생',5,'media',1,0],
+ ['qr','QR 코드','주소를 QR로',5,'media',1,0],
+ ['edu','디지털 교구 모음','교구 사이트 연결',5,'media',1,0]
+];
+const BYKEY = {}; TOOLS.forEach((t) => { BYKEY[t[0]] = t; });
+const NAME = (k) => BYKEY[k][1];
+const CHIPLAB = { pick:'발표자 정하기 발표', group:'모둠 활동 모둠', time:'시간 관리', focus:'집중시키기 조용히', write:'판서 필기', run:'학급 운영', media:'자료 영상' };
+const BAR = ['timer','dice','coin','seat','wheel','score','memo','sound','noise','video','qr','clock','pencil','board','therm','pick','check','race','bracket','dday','note','role'];
+const GRID_ICON = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" fill="currentColor"><rect x="3" y="3" width="8.5" height="8.5" rx="2.2"></rect><rect x="14.5" y="3" width="8.5" height="8.5" rx="2.2"></rect><rect x="3" y="14.5" width="8.5" height="8.5" rx="2.2"></rect><rect x="14.5" y="14.5" width="8.5" height="8.5" rx="2.2"></rect></svg>';
+const TXT = 'flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25';
+const DESC = 'font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+
+/* ---------- 전체 도구 레이어 (수업도구 'tool' / 클래스보드 'cb' 두 가지 모양) ---------- */
+const freshPanel = () => ({ open: false, view: 'cat', query: '', bar: BAR.slice() });
+
+function matcher(q) {
+  return (key) => {
+    if (!q) return true;
+    const t = BYKEY[key];
+    const text = (t[1] + t[2] + CATS[t[3]] + t[4].split(' ').map((x) => CHIPLAB[x] || '').join('')).replace(/\s/g, '');
+    return text.includes(q);
+  };
+}
+const nameHTML = (t) => `<span style="font-size:14px;font-weight:700;white-space:nowrap">${t[1]}${t[6] ? '<span class="new">NEW</span>' : ''}</span>`;
+
+// 검색어가 바뀌면 이 본문만 다시 그립니다. (입력칸은 그대로 두어 한글 입력이 끊기지 않게 합니다.)
+function panelBody(st, variant) {
+  const q = st.query.trim().replace(/\s/g, '');
+  const match = matcher(q);
+  let found = 0;
+  const border = (m) => (m && q ? '2px solid #FF4600' : '1px solid #E6E6E6');
+  const plus = (key, left, top, fs) => `<button type="button" class="plus" data-add="${key}" aria-label="${NAME(key)} 도구바에 추가" title="${NAME(key)} 도구바에 추가" style="left:${left}px;top:${top}px;font-size:${fs}px">+</button>`;
+  let html;
+
+  if (variant === 'tool') {
+    // 시안 1 수업도구(Main.dc.html) 모양
+    const card = (key, h, inner) => {
+      const m = match(key); if (m) found++;
+      return `<div style="display:flex;align-items:center;gap:8px;height:${h}px;padding:0 6px;box-sizing:border-box;border-radius:10px;border:${border(m)};opacity:${m ? 1 : 0.28}">${inner}</div>`;
+    };
+    const iconWrap = (key, size, plusLeft, withPlus) => `<div style="position:relative;width:${size}px;height:${size}px;flex:none"><img src="${img(P1, key)}" alt="" width="${size}" height="${size}" style="display:block;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4">${withPlus ? plus(key, plusLeft, -8, 16) : ''}</div>`;
+    if (st.view === 'cat') {
+      html = `<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
+        CATS.map((cn, ci) => `<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 2px;padding:4px 2px 6px;font-size:15px;font-weight:700;border-bottom:2px solid #111">${cn}</h2>` +
+          TOOLS.filter((t) => t[3] === ci).map((t) => card(t[0], 52, iconWrap(t[0], 38, 22, !st.bar.includes(t[0])) + `<div style="${TXT}">${nameHTML(t)}<span style="${DESC}">${t[2]}</span></div>`)).join('') +
+          `</div>`).join('') + `</div>`;
+    } else {
+      const rest = TOOLS.filter((t) => !st.bar.includes(t[0]));
+      html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:700">내 도구바 순서</h2><span style="font-size:12px;color:#666">도구바와 같은 순서입니다. 드래그해서 순서를 바꿀 수 있습니다.</span></div>
+        <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
+        st.bar.map((k, i) => { const t = BYKEY[k]; return card(k, 56, `<span style="width:20px;flex:none;text-align:right;font-size:12px;color:#666">${i + 1}</span><img src="${img(P1, k)}" alt="" width="40" height="40" style="display:block;flex:none;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4"><div style="${TXT}">${nameHTML(t)}<span style="${DESC}">${t[2]}</span></div>`); }).join('') +
+        `</div>` +
+        (rest.length ? `<div style="display:flex;align-items:baseline;gap:10px;border-top:2px solid #111;padding-top:8px"><h2 style="margin:0;font-size:15px;font-weight:700">도구바에 없는 도구</h2><span style="font-size:12px;color:#666">+를 누르면 도구바 끝에 추가됩니다.</span></div>
+        <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
+        rest.map((t) => card(t[0], 56, iconWrap(t[0], 40, 24, true) + `<div style="${TXT}"><span style="font-size:14px;font-weight:700;white-space:nowrap">${t[1]}</span><span style="${DESC}">${t[2]}</span></div>`)).join('') + `</div>` : '') +
+        `</div>`;
+    }
+  } else {
+    // 시안 1 클래스보드(CbEmpty.dc.html) 모양: 카드를 누르면 도구가 열리며 레이어가 닫힙니다.
+    const card = (key, lead) => {
+      const t = BYKEY[key]; const m = match(key); if (m) found++;
+      const badgeLeft = st.view === 'cat' ? 30 : 58;
+      return `<div style="position:relative;display:flex;align-items:center;gap:8px;height:56px;padding:0 6px;box-sizing:border-box;border-radius:10px;border:${border(m)};opacity:${m ? 1 : 0.28}">
+        <button type="button" data-pick="${key}" aria-label="${t[1]} 열기" style="position:absolute;left:0;top:0;width:100%;height:100%;padding:0;border:0;background:none;border-radius:10px;cursor:pointer"></button>
+        ${lead}<img src="${img(P1, key)}" alt="" width="40" height="40" style="display:block;flex:none;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4;pointer-events:none">
+        <div style="${TXT};pointer-events:none">${nameHTML(t)}<span style="${DESC}">${t[2]}</span></div>
+        ${st.bar.includes(key) ? '' : plus(key, badgeLeft, 0, 15)}</div>`;
+    };
+    if (st.view === 'cat') {
+      html = `<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:12px;align-content:start">` +
+        CATS.map((cn, ci) => `<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 2px;padding:4px 2px 6px;font-size:15px;font-weight:700;border-bottom:2px solid #111">${cn}</h2>` +
+          TOOLS.filter((t) => t[3] === ci).map((t) => card(t[0], '')).join('') + `</div>`).join('') + `</div>`;
+    } else {
+      const rest = TOOLS.filter((t) => !st.bar.includes(t[0]));
+      html = `<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:700">내 도구바 순서</h2><span style="font-size:12px;color:#666">도구바와 같은 순서입니다.</span></div>
+        <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
+        st.bar.map((k, i) => card(k, `<span style="width:20px;flex:none;text-align:right;font-size:12px;color:#666;pointer-events:none">${i + 1}</span>`)).join('') + `</div>` +
+        (rest.length ? `<div style="display:flex;align-items:baseline;gap:10px;border-top:2px solid #111;padding-top:8px"><h2 style="margin:0;font-size:15px;font-weight:700">도구바에 없는 도구</h2><span style="font-size:12px;color:#666">+를 누르면 도구바 끝에 추가됩니다.</span></div>
+        <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px 12px">` +
+        rest.map((t) => card(t[0], '<span style="width:20px;flex:none"></span>')).join('') + `</div>` : '') + `</div>`;
+    }
+  }
+  const guide = q && !found ? '찾는 도구가 없습니다. 다른 단어로 검색해 주십시오.' : (q ? found + '개 도구를 찾았습니다.' : '');
+  return { html, guide };
+}
+
+function panelHTML(st, variant, box) {
+  const b = panelBody(st, variant);
+  return `<section aria-label="전체 도구" data-panel style="position:absolute;left:${box[0]}px;top:${box[1]}px;width:1325px;height:${box[2]}px;box-sizing:border-box;background:#FFF;border:1px solid #DDD;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,0.16);padding:14px 20px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:16px;height:44px;flex:none">
+    <h1 style="margin:0;font-size:22px;font-weight:900">전체 도구</h1>
+    <input aria-label="도구 검색" data-search placeholder="어떤 활동을 하시나요?  예) 발표, 조용히, 자리" style="flex:1;height:44px;border:2px solid #111;border-radius:22px;padding:0 20px;font-size:16px;box-sizing:border-box">
+    <span data-guide style="font-size:13px;color:#555;white-space:nowrap">${b.guide}</span>
+    <button type="button" data-toggle aria-label="닫기" style="width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:#111">×</button>
+  </div>
+  <div data-body style="flex:1;min-height:0;display:flex;flex-direction:column">${b.html}</div>
+  <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px">
+    <p style="margin:0;font-size:13px;color:#555">도구를 누르면 열립니다. + 표시는 도구바에 없는 도구이며, 누르면 도구바에 추가됩니다.</p>
+    <div role="tablist" aria-label="전체 도구 보기 방식" style="flex:none;display:flex;border:1px solid #111;border-radius:4px;overflow:hidden">
+      <button type="button" role="tab" class="vtab" data-view="cat" aria-selected="${st.view === 'cat'}">카테고리</button>
+      <button type="button" role="tab" class="vtab" data-view="order" aria-selected="${st.view === 'order'}">순서 유지</button>
+    </div>
+  </div>
+</section>`;
+}
+
+/* 패널 동작을 화면 컨테이너에 연결합니다. getSt: 현재 패널 상태, rerender: 화면 다시 그리기 */
+function wirePanel(root, getSt, getVariant, rerender) {
+  root.addEventListener('click', (e) => {
+    const st = getSt(); if (!st) return;
+    if (e.target.closest('[data-toggle]')) { st.open = !st.open; rerender(); if (st.open) focusSearch(root, st); return; }
+    const v = e.target.closest('[data-view]');
+    if (v) { st.view = v.dataset.view; rerender(); focusSearch(root, st, false); return; }
+    const add = e.target.closest('[data-add]');
+    if (add) { st.bar = st.bar.concat(add.dataset.add); refreshBody(root, st, getVariant()); return; }
+    if (e.target.closest('[data-pick]')) { st.open = false; rerender(); }
+  });
+  root.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-search]')) return;
+    const st = getSt(); if (!st) return;
+    st.query = e.target.value;
+    refreshBody(root, st, getVariant());
+  });
+}
+function refreshBody(root, st, variant) {
+  const b = panelBody(st, variant);
+  const body = root.querySelector('[data-body]');
+  if (body) body.innerHTML = b.html;
+  const g = root.querySelector('[data-guide]');
+  if (g) g.textContent = b.guide;
+}
+function focusSearch(root, st, doFocus = true) {
+  const inp = root.querySelector('[data-search]');
+  if (!inp) return;
+  inp.value = st.query;
+  if (doFocus) inp.focus();
+}
+
+/* ---------- 시안 1 ---------- */
+const s1 = { screen: 'tool', panel: freshPanel(), showBar: true };
+const set1 = document.getElementById('set1');
+const strip = (base, l, t, w, h, W, H) => `<div style="position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px;overflow:hidden"><img src="${base}${W === 1479 ? 'bg-tool' : 'bg-classboard'}.png" alt="" style="position:absolute;left:${-l}px;top:${-t}px;width:${W}px;height:${H}px"></div>`;
+const cbStrips = (base) => `<div style="position:absolute;left:1184px;top:783px;width:351px;height:60px;background:#FAFAFA"></div>` +
+  `<div style="position:absolute;left:1251px;top:783px;width:244px;height:60px;overflow:hidden"><img src="${base}bg-classboard.png" alt="" style="position:absolute;left:-1190px;top:-783px;width:1539px;height:866px"></div>`;
+const SETS = [
+  ['많이 찾는 수업도구','많은 선생님이 함께 쓰는 구성입니다.',['timer','board','qr'],'start'],
+  ['하루 시작','하루를 여는 아침 구성입니다.',['check','dday','noise'],'day'],
+  ['교실 환경','교실 환경을 살피는 구성입니다.',['dust','noise','sound'],'env']
+];
+const W = (file, alt, w, h) => `<img src="${P1}${file}" alt="${alt}" width="${w}" height="${h}" style="display:block;width:${w}px;height:${h}px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.12)">`;
+const ADDED = {
+  start: W('w_timer.png','타이머',326,163) + `<div style="display:flex;gap:10px">${W('w_board.png','판서',158,160)}${W('w_qr.png','QR코드',158,160)}</div>`,
+  day: `<div style="display:flex;gap:10px">${W('w_dday.png','디데이',158,159)}${W('w_noise-small.png','소음 측정기',158,156)}</div>` + W('w_check.png','체크리스트',326,329),
+  env: `<div style="display:flex;gap:10px">${W('w_dust.png','미세먼지 측정기',158,160)}${W('w_noise-small.png','소음 측정기',158,156)}</div>` + W('w_sound.png','우리반 효과음',326,162),
+};
+
+function s1Go(screen) {
+  s1.screen = screen;
+  s1.panel = freshPanel();
+  s1.showBar = true;
+  renderS1();
+}
+function renderS1() {
+  const p = s1.panel;
+  let h;
+  if (s1.screen === 'tool') {
+    h = `<div class="dc" style="width:1479px;height:833px;background:#F1F1F2">
+      <img src="${P1}bg-tool.png" alt="" style="position:absolute;left:0;top:0;width:1479px;height:833px">
+      <button type="button" class="hot" data-s1go="empty" aria-label="클래스보드로 전환" style="left:265px;top:22px;width:80px;height:31px"></button>
+      <div style="position:absolute;left:80px;top:748px;width:1066px;height:65px;background:#FAFAFA"></div>
+      ${strip(P1, 142, 748, 940, 65, 1479, 833)}
+      ${strip(P1, 1099, 755, 24, 40, 1479, 833)}
+      <button type="button" class="round-tools" data-toggle aria-label="전체 도구" aria-expanded="${p.open}" style="left:91px;top:752px">${GRID_ICON}</button>
+      ${p.open ? panelHTML(p, 'tool', [76, 72, 665]) : `
+        <div role="tooltip" style="position:absolute;left:80px;top:688px;width:248px;height:48px;box-sizing:border-box;background:#111;color:#FFF;border-radius:10px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.3">
+          <span style="font-size:14px;font-weight:700">전체 도구</span><span style="font-size:12px">모든 도구를 한눈에 볼 수 있습니다.</span></div>
+        <div style="position:absolute;left:111px;top:730px;width:12px;height:12px;background:#111;transform:rotate(45deg)"></div>`}
+    </div>`;
+  } else if (s1.screen === 'empty') {
+    h = `<div class="dc" style="width:1539px;height:866px;background:#FFF">
+      <img src="${P1}bg-classboard.png" alt="" style="position:absolute;left:0;top:0;width:1539px;height:866px">
+      <button type="button" class="hot" data-s1go="tool" aria-label="수업도구로 전환" style="left:172px;top:18px;width:82px;height:32px"></button>
+      <div style="position:absolute;left:1179px;top:67px;width:358px;height:670px;background:#F1F1F2"></div>
+      <section aria-label="위젯 영역" style="position:absolute;left:1179px;top:67px;width:358px;height:670px;box-sizing:border-box;padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+        <div style="text-align:center;line-height:1.5">
+          <h2 style="margin:0;font-size:17px;font-weight:700">아직 추가된 위젯이 없습니다.</h2>
+          <p style="margin:0;font-size:13px;color:#555">추천 위젯으로 한 번에 시작할 수 있습니다.<br>하단 위젯 편집·추가로 자유롭게 구성할 수 있습니다.</p>
+        </div>
+        ${SETS.map((s) => `<article style="background:#FFF;border:1px solid #E0E0E0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><h3 style="margin:0;font-size:15px;font-weight:700">${s[0]}</h3><span style="font-size:12px;color:#555">${s[1]}</span></div>
+            <button type="button" data-s1go="${s[3]}" aria-label="${s[0]} 추가" style="flex:none;height:44px;min-width:64px;padding:0 10px;box-sizing:border-box;border-radius:22px;font-size:14px;font-weight:700;border:1px solid #DCDCDC;background:#FFFFFF;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer">추가</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">${s[2].map((k) => `<span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:16px;background:#F3F3F3;font-size:12px"><img src="${img(P1, k)}" alt="" width="24" height="24" style="display:block;border-radius:50%"><span>${NAME(k)}</span></span>`).join('')}</div>
+        </article>`).join('')}
+      </section>
+      ${cbStrips(P1)}
+      <button type="button" class="round-tools" data-toggle aria-label="전체 도구" aria-expanded="${p.open}" style="left:1194px;top:785px">${GRID_ICON}</button>
+      ${p.open ? panelHTML(p, 'cb', [107, 76, 696]) : ''}
+    </div>`;
+  } else {
+    // 추천 위젯 추가 후 화면 (start / day / env)
+    h = `<div class="dc" style="width:1539px;height:866px;background:#FFF">
+      <img src="${P1}bg-classboard.png" alt="" style="position:absolute;left:0;top:0;width:1539px;height:866px">
+      <div style="position:absolute;left:1179px;top:67px;width:358px;height:670px;background:#F1F1F2"></div>
+      <section aria-label="위젯 영역" style="position:absolute;left:1179px;top:67px;width:358px;height:670px;box-sizing:border-box;padding:8px 16px 0;display:flex;flex-direction:column;gap:10px;font-size:14px">
+        ${s1.showBar ? `<div role="status" style="flex:none;min-height:48px;box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:6px 4px 6px 12px;background:#FFF;border:1px solid #E0E0E0;border-radius:10px">
+          <span style="flex:1;min-width:0;font-size:13px;line-height:1.4;word-break:keep-all">추천 위젯을 추가했습니다.<br>크기는 위젯 편집에서 바꿉니다.</span>
+          <button type="button" data-s1go="empty" style="height:44px;display:flex;align-items:center;padding:0 2px;border:0;background:none;font-size:13px;font-weight:700;color:#111;text-decoration:underline;cursor:pointer">되돌리기</button>
+          <button type="button" data-dismiss aria-label="안내 닫기" style="width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:#111">×</button>
+        </div>` : ''}
+        ${ADDED[s1.screen]}
+      </section>
+      ${cbStrips(P1)}
+      <button type="button" class="round-tools" data-s1go="empty" aria-label="전체 도구" style="left:1194px;top:785px">${GRID_ICON}</button>
+    </div>`;
+  }
+  set1.innerHTML = h;
+  focusSearch(set1, p, false);
+}
+set1.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-s1go]');
+  if (go) { s1Go(go.dataset.s1go); return; }
+  if (e.target.closest('[data-dismiss]')) { s1.showBar = false; renderS1(); }
+});
+wirePanel(set1, () => (s1.screen === 'tool' || s1.screen === 'empty' ? s1.panel : null), () => (s1.screen === 'tool' ? 'tool' : 'cb'), renderS1);
+
+/* ---------- 시안 2 ---------- */
+const s2 = { tab: 'widget', panel: freshPanel() };
+const set2 = document.getElementById('set2');
+function renderS2() {
+  const isW = s2.tab === 'widget';
+  const tabs = `<div role="navigation" aria-label="위젯 영역 보기" style="flex:none;display:flex;border:1px solid #111;border-radius:4px;overflow:hidden">
+    <button type="button" class="atab" data-s2="widget" ${isW ? 'aria-current="page"' : ''}>위젯</button>
+    <button type="button" class="atab" data-s2="tools" ${isW ? '' : 'aria-current="page"'}>전체 도구</button></div>`;
+  const WI = (file, alt) => `<img src="${P2}${file}" alt="${alt}" width="${file === 'w_timer.png' ? 326 : 158}" height="${file === 'w_timer.png' ? 163 : 160}" style="display:block;width:${file === 'w_timer.png' ? 326 : 158}px;height:${file === 'w_timer.png' ? 163 : 160}px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.12)">`;
+  set2.innerHTML = `<div class="dc" style="width:1539px;height:866px;background:#FFF">
+    <img src="${P2}bg-classboard.png" alt="" style="position:absolute;left:0;top:0;width:1539px;height:866px">
+    ${isW ? `
+      <div style="position:absolute;left:1179px;top:67px;width:358px;height:670px;background:#F1F1F2"></div>
+      <section aria-label="위젯 영역" style="position:absolute;left:1179px;top:67px;width:358px;height:670px;box-sizing:border-box;padding:8px 16px 0;display:flex;flex-direction:column;gap:8px;font-size:14px">${tabs}
+        ${WI('w_timer.png', '타이머')}
+        <div style="display:flex;gap:10px">${WI('w_memo.png', '메모')}${WI('w_board.png', '판서')}</div>
+      </section>
+      ${cbStrips(P2)}
+      <button type="button" class="round-tools" data-toggle aria-label="전체 도구" aria-expanded="${s2.panel.open}" style="left:1194px;top:785px">${GRID_ICON}</button>
+      ${s2.panel.open ? panelHTML(s2.panel, 'cb', [107, 76, 696]) : ''}` : `
+      <div style="position:absolute;left:1179px;top:67px;width:358px;height:778px;background:#F1F1F2"></div>
+      <section aria-label="위젯 영역" style="position:absolute;left:1179px;top:67px;width:358px;height:778px;box-sizing:border-box;padding:8px 16px 0;display:flex;flex-direction:column;gap:8px;font-size:14px">${tabs}
+        <div style="flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));grid-auto-rows:88px;gap:6px 0;align-content:start;padding-top:10px">
+          ${TOOLS.map((t) => `<div style="position:relative;height:88px;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px;box-sizing:border-box">
+            <button type="button" data-s2="widget" aria-label="${t[1]} 열기" style="position:absolute;left:0;top:0;width:100%;height:100%;padding:0;border:0;background:none;border-radius:8px;cursor:pointer"></button>
+            <img src="${img(P2, t[0])}" alt="" width="44" height="44" style="display:block;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4;pointer-events:none">
+            <span style="font-size:12px;line-height:1.2;text-align:center;color:#111;pointer-events:none;max-width:100%;word-break:keep-all">${t[1]}</span>
+            ${t[6] ? '<span style="position:absolute;left:3px;top:2px;padding:0 4px;border-radius:7px;background:#D13C00;color:#FFF;font-size:9px;font-weight:700;pointer-events:none">NEW</span>' : ''}
+          </div>`).join('')}
+        </div>
+      </section>`}
+  </div>`;
+  focusSearch(set2, s2.panel, false);
+}
+set2.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-s2]');
+  if (!b || b.dataset.s2 === s2.tab) return;
+  s2.tab = b.dataset.s2;
+  s2.panel = freshPanel();   // 탭을 바꾸면 전체 도구 레이어는 닫힌 상태로 다시 시작합니다.
+  renderS2();
+});
+// 위젯 탭의 "전체 도구" 버튼: 시안 1 클래스보드와 같은 전체 도구 레이어를 엽니다.
+wirePanel(set2, () => (s2.tab === 'widget' ? s2.panel : null), () => 'cb', renderS2);
+
+/* ---------- 시연 막대: 시안 선택, 처음으로, 축소 ---------- */
+const RESET = {
+  1: () => s1Go('tool'),
+  2: () => { s2.tab = 'widget'; s2.panel = freshPanel(); renderS2(); },
+  3: () => window.resetSet3(),
+};
+let cur = 1;
+function pickSet(n) {
+  cur = n;
+  [1, 2, 3].forEach((k) => RESET[k]());   // 고를 때마다 세 시안 모두 첫 화면으로 되돌립니다.
+  document.querySelectorAll('.set').forEach((el) => { el.hidden = el.dataset.setPane !== String(n); });
+  document.querySelectorAll('.demo-btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.set === String(n))));
+}
+document.querySelector('.demo-nav').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set]');
+  if (b) pickSet(+b.dataset.set);
+});
+document.getElementById('demoReset').addEventListener('click', () => pickSet(cur));
+
+// 1539x866 화면을 시연 영역에 맞게 비율을 유지하며 축소합니다. (확대는 하지 않습니다.)
+function fit() {
+  const view = document.getElementById('demoView');
+  const cs = getComputedStyle(view);
+  const availW = view.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = window.innerHeight - document.querySelector('.demo-bar').offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const s = Math.min(1, availW / 1539, availH / 866);
+  document.getElementById('fit').style.transform = `scale(${s})`;
+  const box = document.getElementById('fitbox');
+  box.style.width = Math.floor(1539 * s) + 'px';
+  box.style.height = Math.floor(866 * s) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+pickSet(1);
+})();
 </script>
 </body>
 </html>
